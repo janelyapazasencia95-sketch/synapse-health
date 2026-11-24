@@ -8,16 +8,19 @@ import '../../leaderboard/ui/leaderboard_screen.dart';
 
 /// Preserves the existing ranking screen and gives its pushed route a back action.
 class ProgressRankingScreen extends StatelessWidget {
-  const ProgressRankingScreen({super.key, required this.user, this.child});
+  const ProgressRankingScreen({
+    super.key,
+    required this.user,
+    this.child,
+    this.previousPageTitle = 'Progress',
+  });
+  final String previousPageTitle;
   final AppUser user;
   final Widget? child;
   @override
   Widget build(BuildContext context) => Scaffold(
     backgroundColor: AppColors.background,
-    appBar: const CupertinoNavigationBar(
-      middle: Text('Global leaderboard'),
-      previousPageTitle: 'Progress',
-    ),
+    appBar: CupertinoNavigationBar(previousPageTitle: previousPageTitle),
     body: child ?? LeaderboardScreen(currentUser: user),
   );
 }

@@ -21,6 +21,7 @@ class ProfileInfoSection extends StatelessWidget {
   final VoidCallback onResendEmail;
   final VoidCallback onOpenSettings;
   final ValueChanged<String> onShowFeedback;
+  final Key? settingsTargetKey;
 
   const ProfileInfoSection({
     super.key,
@@ -35,6 +36,7 @@ class ProfileInfoSection extends StatelessWidget {
     required this.onResendEmail,
     required this.onOpenSettings,
     required this.onShowFeedback,
+    this.settingsTargetKey,
   });
 
   Widget _buildSectionHeader(String title) {
@@ -53,6 +55,7 @@ class ProfileInfoSection extends StatelessWidget {
   }
 
   Widget _buildAppleListTile({
+    Key? key,
     required IconData icon,
     required Color iconBgColor,
     required String title,
@@ -61,6 +64,7 @@ class ProfileInfoSection extends StatelessWidget {
     Widget? trailing,
   }) {
     return GestureDetector(
+      key: key,
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
@@ -191,6 +195,7 @@ class ProfileInfoSection extends StatelessWidget {
                 ),
                 const Divider(height: 0.5, indent: 54, color: AppColors.border),
                 _buildAppleListTile(
+                  key: settingsTargetKey,
                   icon: CupertinoIcons.gear_alt_fill,
                   iconBgColor: const Color(0xFF8E8E93),
                   title: 'Ajustes',

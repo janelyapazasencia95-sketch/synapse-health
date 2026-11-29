@@ -20,12 +20,14 @@ class PersonalProgressScreen extends StatefulWidget {
     this.rankingBuilder,
     this.historyRepository,
     this.rankingTargetKey,
+    this.activityTargetKey,
   });
   final PersonalProgressRepository? repository;
   final ConnectivityService? connectivity;
   final Widget Function(User)? rankingBuilder;
   final AcademicHistoryRepository? historyRepository;
   final Key? rankingTargetKey;
+  final Key? activityTargetKey;
   @override
   State<PersonalProgressScreen> createState() => _PersonalProgressScreenState();
 }
@@ -75,6 +77,7 @@ class _PersonalProgressScreenState extends State<PersonalProgressScreen>
               connectivity: widget.connectivity,
               history: ProgressHistoryTimeline(
                 key: ValueKey(user.uid),
+                activityTargetKey: widget.activityTargetKey,
                 uid: user.uid,
                 repository: _history,
                 connectivity: widget.connectivity,

@@ -21,8 +21,18 @@ import 'widgets/profile_streak_badge.dart';
 class ProfileScreen extends StatefulWidget {
   final User user;
   final VoidCallback? onReplayTour;
+  final Key? streakTargetKey;
+  final Key? editNameTargetKey;
+  final Key? settingsTargetKey;
 
-  const ProfileScreen({super.key, required this.user, this.onReplayTour});
+  const ProfileScreen({
+    super.key,
+    required this.user,
+    this.onReplayTour,
+    this.streakTargetKey,
+    this.editNameTargetKey,
+    this.settingsTargetKey,
+  });
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -119,7 +129,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             letterSpacing: -1.0,
                           ),
                         ),
-                        ProfileStreakBadge(streakDays: streakDays),
+                        ProfileStreakBadge(
+                          key: widget.streakTargetKey,
+                          streakDays: streakDays,
+                        ),
                       ],
                     ),
                   ),
@@ -133,6 +146,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       gender: gender,
                       photoUrl: widget.user.photoURL,
                       photoBytes: _localProfile?.photoBytes,
+                      editNameTargetKey: widget.editNameTargetKey,
                       onEditName: () => ProfileEditNameDialog.show(
                         context: context,
                         currentName: name,
@@ -151,6 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
                 SliverToBoxAdapter(
                   child: ProfileInfoSection(
+                    settingsTargetKey: widget.settingsTargetKey,
                     career: career,
                     gender: gender,
                     uid: widget.user.uid,

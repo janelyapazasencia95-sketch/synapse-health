@@ -85,14 +85,24 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
               currentIndex: _currentIndex,
               children: [
                 CheatsheetListScreen(
+                  searchTargetKey: anchors.searchNotes,
                   leaderboardPreview: LeaderboardPreview(
                     key: ValueKey(widget.user.uid),
                     user: widget.user,
                   ),
                 ),
                 const QuizAreasScreen(),
-                PersonalProgressScreen(rankingTargetKey: anchors.ranking),
-                ProfileScreen(user: widget.user, onReplayTour: replayTour),
+                PersonalProgressScreen(
+                  rankingTargetKey: anchors.ranking,
+                  activityTargetKey: anchors.activity,
+                ),
+                ProfileScreen(
+                  user: widget.user,
+                  onReplayTour: replayTour,
+                  streakTargetKey: anchors.streak,
+                  editNameTargetKey: anchors.editName,
+                  settingsTargetKey: anchors.settings,
+                ),
               ],
             ),
             Align(
@@ -125,7 +135,11 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
                         label: 'Progreso',
                         targetKey: anchors.progress,
                       ),
-                      BottomPillItem(assetPath: userGif, label: 'Perfil'),
+                      BottomPillItem(
+                        assetPath: userGif,
+                        label: 'Perfil',
+                        targetKey: anchors.profile,
+                      ),
                     ],
                   );
                 },

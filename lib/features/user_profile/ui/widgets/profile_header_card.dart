@@ -16,6 +16,7 @@ class ProfileHeaderCard extends StatelessWidget {
   final String? photoUrl;
   final Uint8List? photoBytes;
   final VoidCallback onEditName;
+  final Key? editNameTargetKey;
 
   const ProfileHeaderCard({
     super.key,
@@ -25,6 +26,7 @@ class ProfileHeaderCard extends StatelessWidget {
     this.photoUrl,
     this.photoBytes,
     required this.onEditName,
+    this.editNameTargetKey,
   });
 
   Widget _buildAvatarWidget(String userGif) {
@@ -100,6 +102,7 @@ class ProfileHeaderCard extends StatelessWidget {
                     ),
                     const SizedBox(width: 6),
                     GestureDetector(
+                      key: editNameTargetKey,
                       onTap: onEditName,
                       child: const Icon(
                         CupertinoIcons.pencil_circle_fill,

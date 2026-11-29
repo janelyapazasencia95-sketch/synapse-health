@@ -14,9 +14,14 @@ import 'widgets/medical_area_card.dart';
 
 // Pantalla de interfaz de usuario [CheatsheetListScreen]
 class CheatsheetListScreen extends StatefulWidget {
-  const CheatsheetListScreen({super.key, this.leaderboardPreview});
+  const CheatsheetListScreen({
+    super.key,
+    this.leaderboardPreview,
+    this.searchTargetKey,
+  });
 
   final Widget? leaderboardPreview;
+  final Key? searchTargetKey;
 
   @override
   State<CheatsheetListScreen> createState() => _CheatsheetListScreenState();
@@ -126,6 +131,7 @@ class _CheatsheetListScreenState extends State<CheatsheetListScreen>
                       vertical: 10,
                     ),
                     child: CupertinoSearchTextField(
+                      key: widget.searchTargetKey,
                       controller: _searchController,
                       placeholder: 'Buscar especialidad o código...',
                       placeholderStyle: const TextStyle(

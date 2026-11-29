@@ -21,11 +21,13 @@ class ProgressHistoryTimeline extends StatefulWidget {
     required this.uid,
     required this.repository,
     this.connectivity,
+    this.activityTargetKey,
   });
 
   final String uid;
   final AcademicHistoryRepository repository;
   final ConnectivityService? connectivity;
+  final Key? activityTargetKey;
 
   @override
   State<ProgressHistoryTimeline> createState() =>
@@ -128,7 +130,7 @@ class _ProgressHistoryTimelineState extends State<ProgressHistoryTimeline> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const ProgressHistoryHeading(),
+      ProgressHistoryHeading(key: widget.activityTargetKey),
       const SizedBox(height: 6),
       AppAsyncStreamBuilder<List<AcademicHistoryEntry>>(
         key: ValueKey(widget.uid),

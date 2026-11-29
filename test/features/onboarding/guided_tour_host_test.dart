@@ -8,7 +8,7 @@ import 'package:synapse_health/features/user_profile/ui/widgets/profile_settings
 void main() {
   setUp(() => SharedPreferences.setMockInitialValues({}));
 
-  testWidgets('shows four targets and remembers completion per account', (
+  testWidgets('shows ten targets and remembers completion per account', (
     tester,
   ) async {
     final tabs = <int>[];
@@ -19,16 +19,17 @@ void main() {
       );
       expect(overlay.title, stop.title);
       expect(overlay.step, stop.index + 1);
+      expect(overlay.total, 10);
       expect(overlay.target.isEmpty, isFalse);
       if (stop == TourStop.ranking) {
         expect(overlay.target.top, lessThan(120));
       }
       await tester.tap(
-        find.text(stop == TourStop.ranking ? 'Listo' : 'Siguiente'),
+        find.text(stop == TourStop.settings ? 'Listo' : 'Siguiente'),
       );
       await tester.pumpAndSettle();
     }
-    expect(tabs, [0, 1, 2, 2]);
+    expect(tabs, [0, 0, 1, 2, 2, 2, 3, 3, 3, 3]);
     expect(find.byType(GuidedTourOverlay), findsNothing);
     await _mount(tester);
     expect(find.byType(GuidedTourOverlay), findsNothing);
@@ -50,7 +51,7 @@ void main() {
     await tester.tap(find.text('Ver recorrido'));
     await tester.pumpAndSettle();
 
-    expect(find.text('1 de 4'), findsOneWidget);
+    expect(find.text('1 de 10'), findsOneWidget);
     await tester.tap(find.text('Omitir'));
     await tester.pumpAndSettle();
     await _mount(tester);
@@ -91,8 +92,14 @@ Future<void> _mount(
           builder: (context, anchors, replay) => Scaffold(
             body: Column(
               children: [
-                if (showAnchors && tab == 2)
-                  SizedBox(key: anchors.ranking, width: 120, height: 48),
+                if (showAnchors)
+                  for (final stop in TourStop.values)
+                    if (stop.inContent && stop.tab == tab)
+                      SizedBox(
+                        key: anchors.forStop(stop),
+                        width: 120,
+                        height: 48,
+                      ),
                 Expanded(
                   child: Center(
                     child: TextButton(
@@ -111,6 +118,7 @@ Future<void> _mount(
                         anchors.notes,
                         anchors.quizzes,
                         anchors.progress,
+                        anchors.profile,
                       ])
                         Expanded(child: SizedBox(key: key, height: 56)),
                     ],

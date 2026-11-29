@@ -33,6 +33,7 @@ class BottomPillNavItems extends StatelessWidget {
 
           return Expanded(
             child: GestureDetector(
+              key: item.targetKey,
               onTap: () => onItemTapped(index),
               behavior: HitTestBehavior.opaque,
               child: AnimatedScale(

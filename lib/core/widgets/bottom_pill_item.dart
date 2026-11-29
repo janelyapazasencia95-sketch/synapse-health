@@ -10,10 +10,12 @@ class BottomPillItem {
   final IconData? icon;
   final String? assetPath;
   final String label;
+  final Key? targetKey;
 
   const BottomPillItem({
     this.icon,
     this.assetPath,
     required this.label,
+    this.targetKey,
   });
 }

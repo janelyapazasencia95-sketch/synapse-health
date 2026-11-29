@@ -20,8 +20,9 @@ import 'widgets/profile_streak_badge.dart';
 
 class ProfileScreen extends StatefulWidget {
   final User user;
+  final VoidCallback? onReplayTour;
 
-  const ProfileScreen({super.key, required this.user});
+  const ProfileScreen({super.key, required this.user, this.onReplayTour});
 
   @override
   State<ProfileScreen> createState() => _ProfileScreenState();
@@ -190,7 +191,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         _showFeedback('Error: $e', isError: true);
                       }
                     },
-                    onOpenSettings: () => ProfileSettingsSheet.show(context: context),
+                    onOpenSettings: () => ProfileSettingsSheet.show(
+                      context: context,
+                      onReplayTour: widget.onReplayTour,
+                    ),
                     onShowFeedback: (msg) => _showFeedback(msg),
                   ),
                 ),

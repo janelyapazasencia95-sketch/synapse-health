@@ -13,6 +13,7 @@ import '../../../core/theme/app_theme.dart';
 import '../../../core/widgets/bottom_floating_pill.dart';
 import '../../cheatsheets/ui/cheatsheet_list_screen.dart';
 import '../../leaderboard/ui/widgets/leaderboard_preview.dart';
+import '../../onboarding/ui/guided_tour_host.dart';
 import '../../personal_progress/ui/personal_progress_screen.dart';
 import '../../quizzes/ui/quiz_areas_screen.dart';
 import '../../user_profile/ui/profile_screen.dart';
@@ -22,11 +23,13 @@ import 'widgets/liquid_wave_transition.dart';
 class MainNavigationWrapper extends StatefulWidget {
   final User user;
   final int initialIndex;
+  final bool showIntroOnEntry;
 
   const MainNavigationWrapper({
     super.key,
     required this.user,
     this.initialIndex = 0,
+    this.showIntroOnEntry = true,
   });
 
   @override
@@ -60,6 +63,10 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     }
   }
 
+  void _selectTab(int index) {
+    if (_currentIndex != index) setState(() => _currentIndex = index);
+  }
+
   // Renderizado reactivo del arbol de widgets
   // Bloque: Renderizado reactivo del árbol de widgets principal
   @override
@@ -67,56 +74,65 @@ class _MainNavigationWrapperState extends State<MainNavigationWrapper> {
     return Scaffold(
       resizeToAvoidBottomInset: false,
       backgroundColor: AppColors.background,
-      body: Stack(
-        children: [
-          LiquidWaveTransition(
-            currentIndex: _currentIndex,
-            children: [
-              CheatsheetListScreen(
-                leaderboardPreview: LeaderboardPreview(
-                  key: ValueKey(widget.user.uid),
-                  user: widget.user,
+      body: GuidedTourHost(
+        key: ValueKey(widget.user.uid),
+        userId: widget.user.uid,
+        autoStart: widget.showIntroOnEntry,
+        selectTab: _selectTab,
+        builder: (context, anchors, replayTour) => Stack(
+          children: [
+            LiquidWaveTransition(
+              currentIndex: _currentIndex,
+              children: [
+                CheatsheetListScreen(
+                  leaderboardPreview: LeaderboardPreview(
+                    key: ValueKey(widget.user.uid),
+                    user: widget.user,
+                  ),
                 ),
-              ),
-              const QuizAreasScreen(),
-              const PersonalProgressScreen(),
-              ProfileScreen(user: widget.user),
-            ],
-          ),
-          Align(
-            alignment: Alignment.bottomCenter,
-            child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-              stream: _userStream,
-              builder: (context, snapshot) {
-                final String gender =
-                    snapshot.data?.data()?['gender'] ?? _cachedGender;
-                final String userGif = (gender.toLowerCase() == 'mujer')
-                    ? 'assets/images/user_girl.gif'
-                    : 'assets/images/user_boy.gif';
-
-                return BottomFloatingPill(
-                  currentIndex: _currentIndex,
-                  onTap: (index) => setState(() => _currentIndex = index),
-                  items: [
-                    const BottomPillItem(
-                      assetPath: 'assets/images/book.gif',
-                      label: 'Fichas',
-                    ),
-                    const BottomPillItem(
-                      assetPath: 'assets/images/quiz.gif',
-                      label: 'Quizzes',
-                    ),
-                    const BottomPillItem(
-                      assetPath: 'assets/images/progreso.gif',
-                      label: 'Progreso',
-                    ),
-                    BottomPillItem(assetPath: userGif, label: 'Perfil'),
-                  ],
-                );
-              },
+                const QuizAreasScreen(),
+                PersonalProgressScreen(rankingTargetKey: anchors.ranking),
+                ProfileScreen(user: widget.user, onReplayTour: replayTour),
+              ],
             ),
-          ),
-        ],
+            Align(
+              alignment: Alignment.bottomCenter,
+              child: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                stream: _userStream,
+                builder: (context, snapshot) {
+                  final String gender =
+                      snapshot.data?.data()?['gender'] ?? _cachedGender;
+                  final String userGif = (gender.toLowerCase() == 'mujer')
+                      ? 'assets/images/user_girl.gif'
+                      : 'assets/images/user_boy.gif';
+
+                  return BottomFloatingPill(
+                    currentIndex: _currentIndex,
+                    onTap: _selectTab,
+                    items: [
+                      BottomPillItem(
+                        assetPath: 'assets/images/book.gif',
+                        label: 'Fichas',
+                        targetKey: anchors.notes,
+                      ),
+                      BottomPillItem(
+                        assetPath: 'assets/images/quiz.gif',
+                        label: 'Quizzes',
+                        targetKey: anchors.quizzes,
+                      ),
+                      BottomPillItem(
+                        assetPath: 'assets/images/progreso.gif',
+                        label: 'Progreso',
+                        targetKey: anchors.progress,
+                      ),
+                      BottomPillItem(assetPath: userGif, label: 'Perfil'),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

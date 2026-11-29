@@ -7,14 +7,21 @@ import '../../../../core/theme/app_theme.dart';
 
 // Bloque: Presentador estático de la hoja modal de ajustes
 class ProfileSettingsSheet {
-  static void show({required BuildContext context}) {
-    showGeneralDialog<void>(
+  static Future<void> show({
+    required BuildContext context,
+    VoidCallback? onReplayTour,
+  }) async {
+    ModalRoute<bool>? route;
+    final replay = await showGeneralDialog<bool>(
       context: context,
       barrierDismissible: true,
       barrierLabel: 'Dismiss',
       barrierColor: const Color(0x5A000000),
       transitionDuration: const Duration(milliseconds: 600),
-      pageBuilder: (context, anim, secAnim) => const _SettingsSheetContent(),
+      pageBuilder: (context, anim, secAnim) {
+        route = ModalRoute.of<bool>(context);
+        return _SettingsSheetContent(allowReplay: onReplayTour != null);
+      },
       transitionBuilder: (context, anim, secAnim, child) => SlideTransition(
         position: Tween<Offset>(begin: const Offset(0, 1), end: Offset.zero).animate(
           CurvedAnimation(parent: anim, curve: Curves.easeOutCubic, reverseCurve: Curves.easeInCubic),
@@ -22,12 +29,17 @@ class ProfileSettingsSheet {
         child: Align(alignment: Alignment.bottomCenter, child: child),
       ),
     );
+    if (replay != true) return;
+    await route?.completed;
+    if (context.mounted) onReplayTour?.call();
   }
 }
 
 // Bloque: Contenido interno del modal translúcido de ajustes
 class _SettingsSheetContent extends StatelessWidget {
-  const _SettingsSheetContent();
+  const _SettingsSheetContent({required this.allowReplay});
+
+  final bool allowReplay;
 
   Widget _buildWaveSwitch() => ValueListenableBuilder<bool>(
     valueListenable: AppSettingsService().isLiquidWaveEnabled,
@@ -83,6 +95,17 @@ class _SettingsSheetContent extends StatelessWidget {
                           subtitle: 'Efecto líquido entre menús',
                           trailing: _buildWaveSwitch(),
                         ),
+                        if (allowReplay) ...[
+                          divider,
+                          _buildRow(
+                            icon: CupertinoIcons.hand_point_right,
+                            iconColor: AppColors.accent,
+                            title: 'Ver recorrido',
+                            subtitle: 'Repasa dónde estudiar, practicar y ver tus resultados',
+                            trailing: const Icon(CupertinoIcons.chevron_right, size: 16),
+                            onTap: () => Navigator.pop(context, true),
+                          ),
+                        ],
                       ],
                     ),
                   ),

@@ -3,8 +3,13 @@ import 'package:flutter/cupertino.dart';
 import 'progress_appearance.dart';
 
 class ProgressHeader extends StatelessWidget {
-  const ProgressHeader({super.key, required this.onRanking});
+  const ProgressHeader({
+    super.key,
+    required this.onRanking,
+    this.rankingTargetKey,
+  });
   final VoidCallback onRanking;
+  final Key? rankingTargetKey;
 
   @override
   Widget build(BuildContext context) => SizedBox(
@@ -29,6 +34,7 @@ class ProgressHeader extends StatelessWidget {
           ),
         ),
         CupertinoButton(
+          key: rankingTargetKey,
           padding: EdgeInsets.zero,
           minimumSize: const Size(48, 48),
           onPressed: onRanking,

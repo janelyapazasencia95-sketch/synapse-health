@@ -98,6 +98,7 @@ class NotificationRouter {
         builder: (_) => MainNavigationWrapper(
           user: user,
           initialIndex: targetIndex,
+          showIntroOnEntry: false,
         ),
       ),
       (route) => false,
